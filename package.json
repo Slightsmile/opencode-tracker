@@ -1,0 +1,15 @@
+{
+  "name": "tokendeck",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Token usage tracker + live API/model availability checker for OpenCode providers",
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0 || >=24.0.0"
+  },
+  "scripts": {
+    "start": "node start.mjs",
+    "dev": "node --watch start.mjs",
+    "test": "node --test"
+  }
+}
