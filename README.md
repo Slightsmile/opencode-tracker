@@ -22,6 +22,10 @@ Use **Node 24+** (recommended), or **Node 22.13+ on the 22.x line**. Earlier Nod
 
 Run the same command on **Windows, macOS, or Linux**. Windows also has `start.cmd`; macOS/Linux can use `sh start.sh` from the project directory.
 
+**Windows one-click launch:** double-click `start.cmd` to start TokenDeck and automatically open the dashboard in your default browser. Keep the terminal window open while using it; close it to stop the server. Double-clicking again opens the running instance. For a desktop icon, right-click `start.cmd` → **Send to → Desktop (create shortcut)** (on Windows 11, select **Show more options** first).
+
+On any platform, `node start.mjs --open` also opens the browser automatically once the server is ready.
+
 ## What it reads
 
 | Source | Default | Override |

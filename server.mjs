@@ -9,11 +9,15 @@ import { checkProvider, probeModel } from './lib/check.mjs';
 import { loadUsage, summarize } from './lib/usage.mjs';
 import { Store } from './lib/store.mjs';
 import { expandPath, getPaths } from './lib/paths.mjs';
+import { openBrowser } from './lib/browser.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const PORT = Number(process.env.PORT || 4310);
 const HOST = process.env.HOST || '127.0.0.1';
+const browserHost = HOST === '0.0.0.0' || HOST === '::' ? '127.0.0.1' : HOST;
+const browserUrl = port => `http://${browserHost.includes(':') ? `[${browserHost}]` : browserHost}:${port}`;
+const shouldOpenBrowser = process.argv.includes('--open');
 const opencodePaths = getPaths();
 const DB_PATH = opencodePaths.dbPath;
 
@@ -407,7 +411,7 @@ server.on('error', (err) => {
     (async () => {
       let already = false;
       try {
-        const res = await fetch(`http://${HOST}:${PORT}/api/health`, { signal: AbortSignal.timeout(2500) });
+        const res = await fetch(`${browserUrl(PORT)}/api/health`, { signal: AbortSignal.timeout(2500) });
         const body = await res.json().catch(() => ({}));
         already = res.ok && body?.name === 'tokendeck';
       } catch {
@@ -415,14 +419,15 @@ server.on('error', (err) => {
       }
       console.log('');
       if (already) {
-        console.log(`  TokenDeck is already running at http://${HOST}:${PORT}`);
-        console.log('  Open it in your browser — no second instance needed.');
+        console.log(`  TokenDeck is already running at ${browserUrl(PORT)}`);
+        if (shouldOpenBrowser) openBrowser(browserUrl(PORT));
+        else console.log('  Open it in your browser — no second instance needed.');
       } else {
         console.error(`  Port ${PORT} is already in use by another process.`);
         console.error('  Stop that process, or use another port, e.g.  PORT=4311 npm start');
       }
       console.log('');
-      process.exit(1);
+      process.exitCode = already ? 0 : 1;
     })();
     return;
   }
@@ -437,4 +442,5 @@ server.listen(PORT, HOST, () => {
   console.log(`  config: ${opencodePaths.configOverride || opencodePaths.configDir}`);
   console.log(`  usage db: ${DB_PATH}`);
   console.log('');
+  if (shouldOpenBrowser) openBrowser(browserUrl(server.address().port));
 });

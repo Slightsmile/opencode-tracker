@@ -70,6 +70,14 @@ test('fresh installation serves metrics and probes with XDG config, environment 
   const post = async (route, body) => fetch(`${base}${route}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
   const health = await fetch(`${base}/api/health`).then(r => r.json());
   assert.ok(health.port > 0);
+  const duplicate = spawn(process.execPath, ['start.mjs'], {
+    cwd: fileURLToPath(new URL('..', import.meta.url)), env: { ...env, PORT: String(health.port) }, stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let duplicateOutput = '';
+  duplicate.stdout.on('data', chunk => { duplicateOutput += chunk; });
+  duplicate.stderr.on('data', () => {});
+  assert.equal((await once(duplicate, 'close'))[0], 0);
+  assert.ok(duplicateOutput.includes('TokenDeck is already running'));
   const stateText = await fetch(`${base}/api/state`).then(r => r.text());
   assert.ok(!stateText.includes('fixture-secret'));
   assert.equal(JSON.parse(stateText).providers[0].keySource, 'config');
